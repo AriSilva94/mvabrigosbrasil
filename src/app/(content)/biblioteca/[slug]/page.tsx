@@ -26,8 +26,9 @@ export async function generateMetadata({
   const item = libraryItems.find((entry) => entry.slug === slug);
 
   const description =
-    item?.summary ??
-    "Publicação técnica da biblioteca de medicina de abrigos com acesso ao material completo.";
+    item?.summary && item.summary.length >= 70
+      ? item.summary
+      : `${item?.title ?? "Publicação técnica"}: material da biblioteca de medicina de abrigos com acesso ao conteúdo completo.`;
 
   return buildMetadata({
     title: item?.title ?? "Publicação da Biblioteca",
