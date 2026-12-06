@@ -1,5 +1,4 @@
 import type { JSX } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { FileText } from "lucide-react";
@@ -73,6 +72,7 @@ export default async function LibraryDetailPage({
                   alt={item.title}
                   width={400}
                   height={420}
+                  priority
                   className="object-contain"
                 />
               </div>
@@ -84,7 +84,7 @@ export default async function LibraryDetailPage({
               </p>
 
               {!item.externalLinkText && (
-                <Link
+                <a
                   href={item.contentUrl}
                   target="_blank"
                   rel="noreferrer"
@@ -101,7 +101,7 @@ export default async function LibraryDetailPage({
                       Clique para ler!
                     </span>
                   </div>
-                </Link>
+                </a>
               )}
 
               <div className="text-color-secondary leading-relaxed space-y-4">
@@ -130,14 +130,14 @@ export default async function LibraryDetailPage({
                 )}
                 {item.externalLinkText && item.contentUrl && (
                   <p>
-                    <Link
+                    <a
                       href={item.contentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-semibold text-brand-primary hover:underline"
                     >
                       {item.externalLinkText}
-                    </Link>
+                    </a>
                   </p>
                 )}
               </div>

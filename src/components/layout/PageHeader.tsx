@@ -2,6 +2,7 @@ import type { JSX } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 
+import AppImage from "@/components/ui/AppImage";
 import { Heading } from "@/components/ui/typography";
 
 type Breadcrumb = {
@@ -44,14 +45,13 @@ export default function PageHeader({
       )}
       aria-labelledby="page-header-title"
     >
-      <div
-        className="absolute inset-0 -z-10"
-        style={{
-          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.031), rgba(0, 0, 0, 0.008)), url('${backgroundImage}')`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          contentVisibility: "auto",
-        }}
+      <AppImage
+        src={backgroundImage}
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="-z-10 object-cover"
       />
       <div className="container mx-auto px-6 py-12">
         <div className="mx-auto max-w-4xl text-center">
