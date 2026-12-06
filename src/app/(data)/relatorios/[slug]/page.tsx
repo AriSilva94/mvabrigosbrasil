@@ -1,5 +1,4 @@
 import type { JSX } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { FileText } from "lucide-react";
@@ -69,6 +68,7 @@ export default async function ReportDetailPage({
                   alt={report.title}
                   width={400}
                   height={420}
+                  priority
                   className="object-contain"
                 />
               </div>
@@ -79,7 +79,7 @@ export default async function ReportDetailPage({
                 Publicado em: {report.publishedAt ?? "Data não informada"}
               </p>
 
-              <Link
+              <a
                 href={contentLink}
                 target="_blank"
                 rel="noreferrer"
@@ -96,9 +96,9 @@ export default async function ReportDetailPage({
                     Clique para ler!
                   </span>
                 </div>
-              </Link>
+              </a>
 
-              <Heading as="h1" className="font-26 text-brand-secondary">
+              <Heading as="h2" className="font-26 text-brand-secondary">
                 {report.title}
               </Heading>
               <Text className="text-color-secondary leading-relaxed">

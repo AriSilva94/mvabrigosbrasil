@@ -31,13 +31,30 @@ type BuildMetadataParams = {
       };
 };
 
+const MAX_TITLE_LENGTH = 60;
+const MAX_DESCRIPTION_LENGTH = 155;
+
+export function truncateDescription(text: string): string {
+  const normalized = text.replace(/\s+/g, " ").trim();
+  if (normalized.length <= MAX_DESCRIPTION_LENGTH) {
+    return normalized;
+  }
+  const cut = normalized.slice(0, MAX_DESCRIPTION_LENGTH - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > 0 ? cut.slice(0, lastSpace) : cut).replace(/[\s,;:.–-]+$/, "")}…`;
+}
+
 export function buildMetadata({
   title,
-  description = defaultDescription,
+  description: rawDescription = defaultDescription,
   canonical = "/",
   image,
 }: BuildMetadataParams): Metadata {
-  const fullTitle = title === siteName ? siteName : `${title} | ${siteName}`;
+  const description = truncateDescription(rawDescription);
+  const suffixedTitle = `${title} | ${siteName}`;
+  const fitsSuffix =
+    title !== siteName && suffixedTitle.length <= MAX_TITLE_LENGTH;
+  const fullTitle = fitsSuffix ? suffixedTitle : title;
   const ogImage =
     typeof image === "string"
       ? { ...defaultOgImage, url: image }
@@ -47,7 +64,7 @@ export function buildMetadata({
   const twitterImage = ogImage?.url ?? defaultTwitterImage;
 
   return {
-    title,
+    title: fitsSuffix ? title : { absolute: title },
     description,
     alternates: {
       canonical,
