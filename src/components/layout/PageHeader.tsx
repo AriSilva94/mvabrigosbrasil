@@ -2,7 +2,10 @@ import type { JSX } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 
+import JsonLd from "@/components/seo/JsonLd";
+import AppImage from "@/components/ui/AppImage";
 import { Heading } from "@/components/ui/typography";
+import { getSiteUrl } from "@/lib/site-url";
 
 type Breadcrumb = {
   label: string;
@@ -35,6 +38,18 @@ export default function PageHeader({
     ? `${title.slice(0, maxTitleLength).trimEnd()}…`
     : title;
 
+  const siteUrl = getSiteUrl();
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.label,
+      ...(crumb.href && { item: `${siteUrl}${crumb.href}` }),
+    })),
+  };
+
   return (
     <section
       id={id}
@@ -44,14 +59,14 @@ export default function PageHeader({
       )}
       aria-labelledby="page-header-title"
     >
-      <div
-        className="absolute inset-0 -z-10"
-        style={{
-          backgroundImage: `linear-gradient(rgba(0, 0, 0, 0.031), rgba(0, 0, 0, 0.008)), url('${backgroundImage}')`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-          contentVisibility: "auto",
-        }}
+      {breadcrumbs.length > 1 && <JsonLd data={breadcrumbJsonLd} />}
+      <AppImage
+        src={backgroundImage}
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="-z-10 object-cover"
       />
       <div className="container mx-auto px-6 py-12">
         <div className="mx-auto max-w-4xl text-center">

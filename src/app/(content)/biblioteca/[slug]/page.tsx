@@ -1,13 +1,16 @@
 import type { JSX } from "react";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { FileText } from "lucide-react";
 
+import LibraryItemsShowcase from "@/components/content/LibraryItemsShowcase";
 import PageHeader from "@/components/layout/PageHeader";
+import JsonLd from "@/components/seo/JsonLd";
 import AppImage from "@/components/ui/AppImage";
+import { Heading } from "@/components/ui/typography";
 import { libraryItems } from "@/data/libraryItems";
 import { buildMetadata } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site-url";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -24,8 +27,9 @@ export async function generateMetadata({
   const item = libraryItems.find((entry) => entry.slug === slug);
 
   const description =
-    item?.summary ??
-    "Publicação técnica da biblioteca de medicina de abrigos com acesso ao material completo.";
+    item?.summary && item.summary.length >= 70
+      ? item.summary
+      : `${item?.title ?? "Publicação técnica"}: material da biblioteca de medicina de abrigos com acesso ao conteúdo completo.`;
 
   return buildMetadata({
     title: item?.title ?? "Publicação da Biblioteca",
@@ -45,8 +49,32 @@ export default async function LibraryDetailPage({
     notFound();
   }
 
+  const relatedItems = libraryItems
+    .filter((entry) => entry.category === item.category && entry.slug !== slug)
+    .slice(0, 4);
+
+  const siteUrl = getSiteUrl();
+  const creativeWorkJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: item.title,
+    url: `${siteUrl}/biblioteca/${slug}`,
+    image: `${siteUrl}${item.imageSrc}`,
+    genre: item.category,
+    ...(item.summary && { abstract: item.summary.replace(/\s+/g, " ") }),
+    ...(item.contentUrl.startsWith("/") && item.contentUrl.endsWith(".pdf") && {
+      encoding: {
+        "@type": "MediaObject",
+        contentUrl: `${siteUrl}${item.contentUrl}`,
+        encodingFormat: "application/pdf",
+      },
+    }),
+    isPartOf: { "@type": "WebSite", url: siteUrl },
+  };
+
   return (
     <main>
+      <JsonLd data={creativeWorkJsonLd} />
       <PageHeader
         title={item.title}
         breadcrumbs={[
@@ -66,6 +94,7 @@ export default async function LibraryDetailPage({
                   alt={item.title}
                   width={400}
                   height={420}
+                  priority
                   className="object-contain"
                 />
               </div>
@@ -77,7 +106,7 @@ export default async function LibraryDetailPage({
               </p>
 
               {!item.externalLinkText && (
-                <Link
+                <a
                   href={item.contentUrl}
                   target="_blank"
                   rel="noreferrer"
@@ -94,7 +123,7 @@ export default async function LibraryDetailPage({
                       Clique para ler!
                     </span>
                   </div>
-                </Link>
+                </a>
               )}
 
               <div className="text-color-secondary leading-relaxed space-y-4">
@@ -123,14 +152,14 @@ export default async function LibraryDetailPage({
                 )}
                 {item.externalLinkText && item.contentUrl && (
                   <p>
-                    <Link
+                    <a
                       href={item.contentUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-semibold text-brand-primary hover:underline"
                     >
                       {item.externalLinkText}
-                    </Link>
+                    </a>
                   </p>
                 )}
               </div>
@@ -139,24 +168,26 @@ export default async function LibraryDetailPage({
         </div>
       </section>
 
-      {/* <section
-        className="bg-white py-16 md:py-24"
-        aria-labelledby="library-title"
-      >
-        <div className="container px-6">
-          <header className="text-center">
-            <Heading
-              as="h2"
-              id="library-title"
-              className="font-34 text-brand-primary"
-            >
-              Publicações Relacionadas
-            </Heading>
-          </header>
+      {relatedItems.length > 0 && (
+        <section
+          className="bg-white py-16 md:py-24"
+          aria-labelledby="library-title"
+        >
+          <div className="container px-6">
+            <header className="text-center">
+              <Heading
+                as="h2"
+                id="library-title"
+                className="font-34 text-brand-primary"
+              >
+                Publicações Relacionadas
+              </Heading>
+            </header>
 
-          <LibraryItemsShowcase items={libraryItems} />
-        </div>
-      </section> */}
+            <LibraryItemsShowcase items={relatedItems} />
+          </div>
+        </section>
+      )}
     </main>
   );
 }
