@@ -3,7 +3,7 @@
 import FiltersPanel from "@/components/data/FiltersPanel";
 import IndicatorsGrid from "@/components/data/IndicatorsGrid";
 import { ArrowDown, ArrowUp } from "lucide-react";
-import type { DatabaseDataset } from "@/types/database.types";
+import type { DashboardDataset } from "@/types/database.types";
 import type { YearFilter } from "@/lib/database/aggregations";
 import AnimalFlowChart from "./AnimalFlowChart";
 import AdoptionsByTypeChart from "./AdoptionsByTypeChart";
@@ -16,7 +16,7 @@ import { useDashboardAggregations } from "./hooks/useDashboardAggregations";
 import { useDashboardFilters } from "./hooks/useDashboardFilters";
 
 type DatabaseDashboardProps = {
-  dataset: DatabaseDataset;
+  dataset: DashboardDataset;
 };
 
 export default function DatabaseDashboard({ dataset }: DatabaseDashboardProps) {
@@ -57,6 +57,8 @@ export default function DatabaseDashboard({ dataset }: DatabaseDashboardProps) {
             <p className="text-sm text-slate-700">
               Abaixo são mostrados os dados e infográficos coletados pelos
               abrigos e lares temporários do Brasil.
+              {dataset.years.length > 0 &&
+                ` A base reúne ${dataset.shelters.length} abrigos e lares temporários de ${dataset.states.length} estados, com registros de ${Math.min(...dataset.years)} a ${Math.max(...dataset.years)}.`}
             </p>
             <p className="text-sm text-slate-700">
               Use os filtros para descobrir insights de dados nos níveis

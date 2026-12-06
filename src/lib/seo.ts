@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { getSiteUrl } from "@/lib/site-url";
+
 const siteName = "Medicina de Abrigos Brasil";
 const defaultDescription =
   "Plataforma nacional de mapeamento de abrigos de animais, transparência de dados e conteúdos técnicos.";
@@ -12,6 +14,7 @@ const defaultOgImage = {
 const defaultTwitterImage = "/twitter-image";
 
 export const siteDisplayName = siteName;
+export const organizationRef = { "@id": `${getSiteUrl()}/#organization` };
 export const defaultSiteDescription = defaultDescription;
 
 type BuildMetadataParams = {

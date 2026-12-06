@@ -1,5 +1,7 @@
 import type {
+  DashboardDataset,
   DatabaseDataset,
+  MovementMetrics,
   MonthlyAnimalFlow,
   OverviewMetrics,
 } from "@/types/database.types";
@@ -39,8 +41,52 @@ function matchesState(
   return (recordState ?? "").toUpperCase() === selectedState.toUpperCase();
 }
 
+// Roda no servidor: os filtros só olham ano, mês, UF e tipo, então os
+// movimentos do mesmo grupo viram uma linha e o payload enviado ao cliente encolhe.
+// shortcut: os gráficos por espécie limitam (total - gatos) a zero por linha; somar antes
+// muda o resultado só se algum registro tiver gatos > total, inexistente hoje.
+export function toDashboardDataset(dataset: DatabaseDataset): DashboardDataset {
+  const groups = new Map<string, DashboardDataset["movements"][number]>();
+
+  for (const movement of dataset.movements) {
+    const key = [
+      movement.year,
+      movement.month,
+      movement.shelterState,
+      movement.shelterType,
+    ].join("|");
+    const group = groups.get(key);
+
+    if (!group) {
+      groups.set(key, {
+        year: movement.year,
+        month: movement.month,
+        shelterState: movement.shelterState,
+        shelterType: movement.shelterType,
+        metrics: { ...movement.metrics },
+      });
+      continue;
+    }
+
+    for (const metric of Object.keys(group.metrics) as (keyof MovementMetrics)[]) {
+      group.metrics[metric] += movement.metrics[metric];
+    }
+  }
+
+  return {
+    shelters: dataset.shelters.map(({ year, state, type }) => ({
+      year,
+      state,
+      type,
+    })),
+    movements: [...groups.values()],
+    years: dataset.years,
+    states: dataset.states,
+  };
+}
+
 export function computeOverview(
-  dataset: DatabaseDataset,
+  dataset: DashboardDataset,
   year: YearFilter,
   state: string,
 ): OverviewMetrics {
@@ -71,7 +117,7 @@ export function computeOverview(
 }
 
 export function hasAnyData(
-  dataset: DatabaseDataset,
+  dataset: DashboardDataset,
   year: YearFilter,
   state: string,
 ): boolean {
@@ -90,7 +136,7 @@ export function hasAnyData(
 }
 
 export function computeMonthlyAnimalFlow(
-  dataset: DatabaseDataset,
+  dataset: DashboardDataset,
   year: YearFilter,
   state: string,
 ): MonthlyAnimalFlow[] {
@@ -155,7 +201,7 @@ type TypeBreakdown = {
 };
 
 export function computeMonthlyEntriesByType(
-  dataset: DatabaseDataset,
+  dataset: DashboardDataset,
   year: YearFilter,
   state: string,
   species: "all" | "cat" = "all",
@@ -205,7 +251,7 @@ type SpeciesEntries = {
 };
 
 export function computeMonthlySpeciesEntries(
-  dataset: DatabaseDataset,
+  dataset: DashboardDataset,
   year: YearFilter,
   state: string,
 ): SpeciesEntries[] {
@@ -236,7 +282,7 @@ export function computeMonthlySpeciesEntries(
 }
 
 export function computeMonthlyAnimalExits(
-  dataset: DatabaseDataset,
+  dataset: DashboardDataset,
   year: YearFilter,
   state: string,
 ): SpeciesEntries[] {
@@ -284,7 +330,7 @@ type OutcomesBreakdown = {
 };
 
 export function computeMonthlyOutcomes(
-  dataset: DatabaseDataset,
+  dataset: DashboardDataset,
   year: YearFilter,
   state: string,
   species: "all" | "cat" | "dog" = "all",
@@ -346,7 +392,7 @@ export function computeMonthlyOutcomes(
 }
 
 export function computeMonthlyAdoptionsByType(
-  dataset: DatabaseDataset,
+  dataset: DashboardDataset,
   year: YearFilter,
   state: string,
 ): TypeBreakdown[] {

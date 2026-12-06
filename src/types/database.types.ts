@@ -82,6 +82,16 @@ export type DatabaseDataset = {
   states: string[];
 };
 
+export type DashboardDataset = {
+  shelters: Pick<ShelterRecord, "year" | "state" | "type">[];
+  movements: Pick<
+    MovementRecord,
+    "year" | "month" | "shelterState" | "shelterType" | "metrics"
+  >[];
+  years: number[];
+  states: string[];
+};
+
 export type OverviewMetrics = {
   totalShelters: number;
   publicCount: number;

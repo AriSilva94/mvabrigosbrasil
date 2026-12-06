@@ -1,7 +1,10 @@
 import type { JSX } from "react";
 
+import JsonLd from "@/components/seo/JsonLd";
 import AppImage from "@/components/ui/AppImage";
 import { Heading, Text } from "@/components/ui/typography";
+import { organizationRef } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site-url";
 
 type TeamMember = {
   name: string;
@@ -94,9 +97,26 @@ function TeamMemberCard({
   );
 }
 
+const teamJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "AboutPage",
+  url: `${getSiteUrl()}/equipe-mv`,
+  mainEntity: {
+    "@type": "Organization",
+    ...organizationRef,
+    member: TEAM_MEMBERS.map(({ name, role, image }) => ({
+      "@type": "Person",
+      name,
+      jobTitle: role,
+      image: `${getSiteUrl()}${image}`,
+    })),
+  },
+};
+
 export default function TeamMembersSection(): JSX.Element {
   return (
     <section className="bg-white py-16 flex justify-center items-center">
+      <JsonLd data={teamJsonLd} />
       <div className="max-w-4xl px-6">
         <Heading as="h2" className="text-center font-28 text-brand-primary">
           Conheça nossa equipe

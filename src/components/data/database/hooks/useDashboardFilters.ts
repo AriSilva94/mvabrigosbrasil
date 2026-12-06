@@ -9,10 +9,10 @@ import {
   type YearFilter,
 } from "@/lib/database/aggregations";
 import { STATE_METADATA } from "@/lib/database/stateMetadata";
-import type { DatabaseDataset } from "@/types/database.types";
+import type { DashboardDataset } from "@/types/database.types";
 
 type UseDashboardFiltersParams = {
-  dataset: DatabaseDataset;
+  dataset: DashboardDataset;
 };
 
 export function useDashboardFilters({ dataset }: UseDashboardFiltersParams) {
