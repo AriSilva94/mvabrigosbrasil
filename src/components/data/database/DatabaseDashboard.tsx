@@ -1,17 +1,39 @@
 "use client";
 
+import dynamic from "next/dynamic";
+
 import FiltersPanel from "@/components/data/FiltersPanel";
 import IndicatorsGrid from "@/components/data/IndicatorsGrid";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import type { DashboardDataset } from "@/types/database.types";
 import type { YearFilter } from "@/lib/database/aggregations";
-import AnimalFlowChart from "./AnimalFlowChart";
-import AdoptionsByTypeChart from "./AdoptionsByTypeChart";
-import MonthlyEntriesChart from "./MonthlyEntriesChart";
-import OutcomesStackedChart from "./OutcomesStackedChart";
-import SpeciesEntriesChart from "./SpeciesEntriesChart";
-import TypeEntriesChart from "./TypeEntriesChart";
+import DeferredChart, { ChartPlaceholder } from "./DeferredChart";
 import EmptyState from "./EmptyState";
+
+const AnimalFlowChart = dynamic(() => import("./AnimalFlowChart"), {
+  ssr: false,
+  loading: ChartPlaceholder,
+});
+const AdoptionsByTypeChart = dynamic(() => import("./AdoptionsByTypeChart"), {
+  ssr: false,
+  loading: ChartPlaceholder,
+});
+const MonthlyEntriesChart = dynamic(() => import("./MonthlyEntriesChart"), {
+  ssr: false,
+  loading: ChartPlaceholder,
+});
+const OutcomesStackedChart = dynamic(() => import("./OutcomesStackedChart"), {
+  ssr: false,
+  loading: ChartPlaceholder,
+});
+const SpeciesEntriesChart = dynamic(() => import("./SpeciesEntriesChart"), {
+  ssr: false,
+  loading: ChartPlaceholder,
+});
+const TypeEntriesChart = dynamic(() => import("./TypeEntriesChart"), {
+  ssr: false,
+  loading: ChartPlaceholder,
+});
 import { useDashboardAggregations } from "./hooks/useDashboardAggregations";
 import { useDashboardFilters } from "./hooks/useDashboardFilters";
 
@@ -93,11 +115,13 @@ export default function DatabaseDashboard({ dataset }: DatabaseDashboardProps) {
           <EmptyState yearLabel={yearLabel} stateLabel={stateLabel} />
         ) : (
           <>
-            <AnimalFlowChart
-              data={monthlyFlow}
-              yearLabel={yearLabel}
-              stateLabel={stateLabel}
-            />
+            <DeferredChart>
+              <AnimalFlowChart
+                data={monthlyFlow}
+                yearLabel={yearLabel}
+                stateLabel={stateLabel}
+              />
+            </DeferredChart>
 
             <div className="flex items-center gap-2 text-slate-700">
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-white">
@@ -106,17 +130,23 @@ export default function DatabaseDashboard({ dataset }: DatabaseDashboardProps) {
               <span className="font-18 font-semibold">Entradas de Animais</span>
             </div>
 
-            <MonthlyEntriesChart data={speciesEntries} />
+            <DeferredChart>
+              <MonthlyEntriesChart data={speciesEntries} />
+            </DeferredChart>
 
             <div className="grid gap-4 lg:grid-cols-2 min-w-0 *:min-w-0">
-              <TypeEntriesChart
-                title="Entrada por Tipo de Abrigo - Cão"
-                data={monthlyTypeEntriesDogs}
-              />
-              <TypeEntriesChart
-                title="Entrada por Tipo de Abrigo - Gato"
-                data={monthlyTypeEntriesCats}
-              />
+              <DeferredChart>
+                <TypeEntriesChart
+                  title="Entrada por Tipo de Abrigo - Cão"
+                  data={monthlyTypeEntriesDogs}
+                />
+              </DeferredChart>
+              <DeferredChart>
+                <TypeEntriesChart
+                  title="Entrada por Tipo de Abrigo - Gato"
+                  data={monthlyTypeEntriesCats}
+                />
+              </DeferredChart>
             </div>
 
             <div className="flex items-center gap-2 text-slate-700">
@@ -126,20 +156,28 @@ export default function DatabaseDashboard({ dataset }: DatabaseDashboardProps) {
               <span className="font-18 font-semibold">Saída de Animais</span>
             </div>
 
-            <SpeciesEntriesChart data={exitsBySpecies} />
+            <DeferredChart>
+              <SpeciesEntriesChart data={exitsBySpecies} />
+            </DeferredChart>
 
             <div className="grid gap-4 lg:grid-cols-2 min-w-0 *:min-w-0">
-              <OutcomesStackedChart
-                title="Saída por Classificação (cão)"
-                data={outcomesDogs}
-              />
-              <OutcomesStackedChart
-                title="Saída por Classificação (gato)"
-                data={outcomesCats}
-              />
+              <DeferredChart>
+                <OutcomesStackedChart
+                  title="Saída por Classificação (cão)"
+                  data={outcomesDogs}
+                />
+              </DeferredChart>
+              <DeferredChart>
+                <OutcomesStackedChart
+                  title="Saída por Classificação (gato)"
+                  data={outcomesCats}
+                />
+              </DeferredChart>
             </div>
 
-            <AdoptionsByTypeChart data={adoptionsByType} />
+            <DeferredChart>
+              <AdoptionsByTypeChart data={adoptionsByType} />
+            </DeferredChart>
           </>
         )}
       </div>
