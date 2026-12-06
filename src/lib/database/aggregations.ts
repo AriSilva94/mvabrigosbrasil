@@ -41,10 +41,6 @@ function matchesState(
   return (recordState ?? "").toUpperCase() === selectedState.toUpperCase();
 }
 
-// Roda no servidor: os filtros só olham ano, mês, UF e tipo, então os
-// movimentos do mesmo grupo viram uma linha e o payload enviado ao cliente encolhe.
-// shortcut: os gráficos por espécie limitam (total - gatos) a zero por linha; somar antes
-// muda o resultado só se algum registro tiver gatos > total, inexistente hoje.
 export function toDashboardDataset(dataset: DatabaseDataset): DashboardDataset {
   const groups = new Map<string, DashboardDataset["movements"][number]>();
 
