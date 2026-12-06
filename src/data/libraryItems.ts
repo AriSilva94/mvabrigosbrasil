@@ -514,7 +514,7 @@ export const libraryItems: LibraryItem[] = [
   },
   {
     slug: "diretrizes-sobre-os-padroes-de-cuidados-em-abrigos-de-animais-1a-edicao",
-    title: "Diretrizes sobre os Padrões de Cuidados em Abrigos de Animais",
+    title: "Diretrizes sobre os Padrões de Cuidados em Abrigos de Animais (1ª Edição)",
     category: "Guias/Manuais",
     publishedAt: "30/09/2022",
     summary:

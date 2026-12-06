@@ -5,10 +5,12 @@ import { FileText } from "lucide-react";
 
 import LibraryItemsShowcase from "@/components/content/LibraryItemsShowcase";
 import PageHeader from "@/components/layout/PageHeader";
+import JsonLd from "@/components/seo/JsonLd";
 import AppImage from "@/components/ui/AppImage";
 import { Heading } from "@/components/ui/typography";
 import { libraryItems } from "@/data/libraryItems";
 import { buildMetadata } from "@/lib/seo";
+import { getSiteUrl } from "@/lib/site-url";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -51,8 +53,28 @@ export default async function LibraryDetailPage({
     .filter((entry) => entry.category === item.category && entry.slug !== slug)
     .slice(0, 4);
 
+  const siteUrl = getSiteUrl();
+  const creativeWorkJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CreativeWork",
+    name: item.title,
+    url: `${siteUrl}/biblioteca/${slug}`,
+    image: `${siteUrl}${item.imageSrc}`,
+    genre: item.category,
+    ...(item.summary && { abstract: item.summary.replace(/\s+/g, " ") }),
+    ...(item.contentUrl.startsWith("/") && item.contentUrl.endsWith(".pdf") && {
+      encoding: {
+        "@type": "MediaObject",
+        contentUrl: `${siteUrl}${item.contentUrl}`,
+        encodingFormat: "application/pdf",
+      },
+    }),
+    isPartOf: { "@type": "WebSite", url: siteUrl },
+  };
+
   return (
     <main>
+      <JsonLd data={creativeWorkJsonLd} />
       <PageHeader
         title={item.title}
         breadcrumbs={[

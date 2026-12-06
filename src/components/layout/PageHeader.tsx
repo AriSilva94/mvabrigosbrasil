@@ -2,8 +2,10 @@ import type { JSX } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 
+import JsonLd from "@/components/seo/JsonLd";
 import AppImage from "@/components/ui/AppImage";
 import { Heading } from "@/components/ui/typography";
+import { getSiteUrl } from "@/lib/site-url";
 
 type Breadcrumb = {
   label: string;
@@ -36,6 +38,18 @@ export default function PageHeader({
     ? `${title.slice(0, maxTitleLength).trimEnd()}…`
     : title;
 
+  const siteUrl = getSiteUrl();
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: breadcrumbs.map((crumb, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: crumb.label,
+      ...(crumb.href && { item: `${siteUrl}${crumb.href}` }),
+    })),
+  };
+
   return (
     <section
       id={id}
@@ -45,6 +59,7 @@ export default function PageHeader({
       )}
       aria-labelledby="page-header-title"
     >
+      {breadcrumbs.length > 1 && <JsonLd data={breadcrumbJsonLd} />}
       <AppImage
         src={backgroundImage}
         alt=""

@@ -98,7 +98,7 @@ export default async function ReportDetailPage({
                 </div>
               </a>
 
-              <Heading as="h1" className="font-26 text-brand-secondary">
+              <Heading as="h2" className="font-26 text-brand-secondary">
                 {report.title}
               </Heading>
               <Text className="text-color-secondary leading-relaxed">
