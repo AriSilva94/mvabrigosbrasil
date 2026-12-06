@@ -12,8 +12,31 @@ import { ChatWidget } from "@/components/chat-widget";
 import { ChatSocketProvider } from "@/modules/chat/ChatSocketProvider";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 import { getSiteUrl } from "@/lib/site-url";
+import JsonLd from "@/components/seo/JsonLd";
+import { organizationRef, siteDisplayName } from "@/lib/seo";
 
 const siteUrl = getSiteUrl();
+
+const siteJsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      ...organizationRef,
+      name: siteDisplayName,
+      url: siteUrl,
+      logo: `${siteUrl}/assets/img/logo-medicina-de-abrigos-brasil.svg`,
+      sameAs: ["https://instagram.com/mvabrigosbrasil"],
+    },
+    {
+      "@type": "WebSite",
+      name: siteDisplayName,
+      url: siteUrl,
+      inLanguage: "pt-BR",
+      publisher: organizationRef,
+    },
+  ],
+};
 
 const geistSans = localFont({
   variable: "--font-geist-sans",
@@ -169,6 +192,7 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
+        <JsonLd data={siteJsonLd} />
         <AppImageProvider>
           <ToastProvider>
             <TourProvider>

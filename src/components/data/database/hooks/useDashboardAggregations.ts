@@ -13,10 +13,10 @@ import {
   hasAnyData,
   type YearFilter,
 } from "@/lib/database/aggregations";
-import type { DatabaseDataset } from "@/types/database.types";
+import type { DashboardDataset } from "@/types/database.types";
 
 type UseDashboardAggregationsParams = {
-  dataset: DatabaseDataset;
+  dataset: DashboardDataset;
   year: YearFilter;
   state: string;
 };
