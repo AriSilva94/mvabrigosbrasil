@@ -184,3 +184,49 @@
     font-weight: 600;
   }
 }
+
+.natal-header::before,
+.natal-header::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.natal-header::before {
+  inset: 0;
+  z-index: -1;
+  opacity: 0.7;
+  background:
+    radial-gradient(circle at 23% 31%, #fff 1.6px, transparent 2.2px) 0 0 / 113px 97px,
+    radial-gradient(circle at 71% 64%, #fff 1.1px, transparent 1.6px) 0 0 / 79px 83px,
+    radial-gradient(circle at 48% 12%, rgb(255 255 255 / 0.7) 2.2px, transparent 3px) 0 0 / 167px 151px;
+  animation: natal-header-snow 16s linear infinite;
+}
+
+.natal-header::after {
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  background: var(--natal-lights) 0 0 / 80px 100% repeat-x;
+  animation: natal-header-twinkle 1.6s steps(2) infinite;
+}
+
+@keyframes natal-header-snow {
+  to {
+    background-position: 0 194px, 0 166px, 0 151px;
+  }
+}
+
+@keyframes natal-header-twinkle {
+  50% {
+    filter: brightness(1.35) saturate(1.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .natal-header::before,
+  .natal-header::after {
+    animation: none;
+  }
+}

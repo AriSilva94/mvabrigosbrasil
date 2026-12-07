@@ -85,7 +85,7 @@ export default function Header() {
       <InstallAppBanner />
       <div className="bg-white text-sm text-brand-primary">
         <div className="container flex items-center justify-between px-4 py-2">
-          <nav id="tour-top-nav" className="hidden items-center gap-2 lg:flex">
+          <nav id="tour-top-nav" className="hidden items-center gap-2 md:flex">
             {TOP_NAV_LINKS.map((item, index) => (
               <div key={item.href} className="flex items-center gap-2">
                 {index > 0 && <span className="text-brand-accent">•</span>}
@@ -104,7 +104,7 @@ export default function Header() {
           <button
             type="button"
             aria-label="Menu"
-            className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-primary text-brand-primary lg:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-full border border-brand-primary text-brand-primary md:hidden"
             onClick={() => {
               setMobileOpen((prev) => !prev);
               setInstitutionalOpen(false);
@@ -113,7 +113,7 @@ export default function Header() {
             {isMobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
 
-          <div className="hidden items-center gap-3 text-brand-primary lg:flex">
+          <div className="hidden items-center gap-3 text-brand-primary md:flex">
             <a
               href="https://facebook.com"
               aria-label="Facebook"
@@ -148,7 +148,7 @@ export default function Header() {
       <div className="h-px w-full bg-slate-200" />
 
       <div className="bg-white">
-        <div className="container flex flex-col gap-4 px-4 py-4 lg:flex-row lg:items-center lg:gap-6">
+        <div className="container flex flex-col gap-4 px-4 py-4 md:flex-row md:flex-wrap md:items-center lg:flex-nowrap lg:gap-6">
           <div className="flex items-center justify-between gap-3">
             <Link id="tour-logo" href="/" className="flex items-center gap-3">
               <AppImage
@@ -159,7 +159,7 @@ export default function Header() {
                 className="h-12 w-auto md:h-20"
               />
             </Link>
-            <div className="flex items-center gap-3 lg:hidden">
+            <div className="flex items-center gap-3 md:hidden">
               <a
                 href="https://facebook.com"
                 aria-label="Facebook"
@@ -190,12 +190,14 @@ export default function Header() {
             </div>
           </div>
 
-          <nav className="flex w-full flex-1 flex-col items-start gap-4 lg:flex-row lg:items-center lg:justify-end lg:gap-6">
+          <nav
+            className={`w-full flex-1 md:order-3 md:basis-full lg:order-none lg:basis-0 lg:justify-end ${
+              isMobileOpen ? "flex" : "hidden md:flex"
+            }`}
+          >
             <ul
               id="tour-main-nav"
-              className={`flex flex-col gap-3 text-[15px] font-medium text-brand-primary lg:flex-row lg:items-center lg:gap-5 xl:gap-6 ${
-                isMobileOpen ? "block" : "hidden lg:flex"
-              }`}
+              className="flex w-full flex-col gap-3 text-[15px] font-medium text-brand-primary md:flex-row md:items-center md:justify-between md:gap-4 lg:w-auto lg:justify-start lg:gap-5 xl:gap-6"
             >
               {MAIN_NAV_LINKS.map((item) => {
                 const isDropdown = item.hasDropdown;
@@ -205,6 +207,8 @@ export default function Header() {
                     <li key={item.href}>
                       <Link
                         href={item.href}
+                        data-natal="hat"
+                        aria-current={isActive ? "page" : undefined}
                         className={`whitespace-nowrap hover:text-brand-accent ${
                           isActive ? "text-brand-accent" : ""
                         }`}
@@ -224,6 +228,7 @@ export default function Header() {
                   >
                     <button
                       type="button"
+                      data-natal="hat"
                       className={`flex cursor-pointer items-center gap-1 whitespace-nowrap hover:text-brand-accent ${
                         isInstitutionalActive
                           ? "text-brand-accent"
@@ -280,67 +285,73 @@ export default function Header() {
                 );
               })}
             </ul>
-
-            <div id="tour-auth-button" className="flex items-center gap-3">
-              {!isLoading && user ? (
-                <div className="relative">
-                  <details className="group">
-                    <summary className="flex cursor-pointer list-none items-center gap-2 rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-secondary">
-                      Área Restrita
-                      <ChevronDown
-                        size={14}
-                        className="transition-transform duration-200 group-open:rotate-180"
-                        aria-hidden
-                      />
-                    </summary>
-                    <div className="absolute right-0 z-30 mt-2 w-40 rounded-md border border-brand-primary bg-white text-sm shadow-lg">
-                      <Link
-                        href="/painel"
-                        className="block px-4 py-2 text-brand-primary hover:bg-brand-primary hover:text-white"
-                        onClick={(e) => {
-                          const detailsEl = e.currentTarget.closest(
-                            "details",
-                          ) as HTMLDetailsElement | null;
-                          if (detailsEl) detailsEl.open = false;
-                          setMobileOpen(false);
-                        }}
-                      >
-                        Painel
-                      </Link>
-                      <Link
-                        href="/alterar-senha"
-                        className="block px-4 py-2 text-brand-primary hover:bg-brand-primary hover:text-white"
-                        onClick={(e) => {
-                          const detailsEl = e.currentTarget.closest(
-                            "details",
-                          ) as HTMLDetailsElement | null;
-                          if (detailsEl) detailsEl.open = false;
-                          setMobileOpen(false);
-                        }}
-                      >
-                        Alterar Senha
-                      </Link>
-                      <Link
-                        href="/login"
-                        onClick={handleLogout}
-                        className="block px-4 py-2 text-brand-primary hover:bg-brand-primary hover:text-white"
-                      >
-                        Sair
-                      </Link>
-                    </div>
-                  </details>
-                </div>
-              ) : (
-                <Link
-                  href="/login"
-                  className="rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-secondary"
-                  onClick={() => setMobileOpen(false)}
-                >
-                  Entrar/Cadastrar
-                </Link>
-              )}
-            </div>
           </nav>
+
+          <div
+            id="tour-auth-button"
+            className="flex items-center gap-3 md:order-2 md:ml-auto lg:order-none lg:ml-0"
+          >
+            {!isLoading && user ? (
+              <div className="relative">
+                <details className="group">
+                  <summary
+                    data-natal="snow"
+                    className="flex cursor-pointer list-none items-center gap-2 whitespace-nowrap rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-brand-secondary">
+                    Área Restrita
+                    <ChevronDown
+                      size={14}
+                      className="transition-transform duration-200 group-open:rotate-180"
+                      aria-hidden
+                    />
+                  </summary>
+                  <div className="absolute right-0 z-30 mt-2 w-40 rounded-md border border-brand-primary bg-white text-sm shadow-lg">
+                    <Link
+                      href="/painel"
+                      className="block px-4 py-2 text-brand-primary hover:bg-brand-primary hover:text-white"
+                      onClick={(e) => {
+                        const detailsEl = e.currentTarget.closest(
+                          "details",
+                        ) as HTMLDetailsElement | null;
+                        if (detailsEl) detailsEl.open = false;
+                        setMobileOpen(false);
+                      }}
+                    >
+                      Painel
+                    </Link>
+                    <Link
+                      href="/alterar-senha"
+                      className="block px-4 py-2 text-brand-primary hover:bg-brand-primary hover:text-white"
+                      onClick={(e) => {
+                        const detailsEl = e.currentTarget.closest(
+                          "details",
+                        ) as HTMLDetailsElement | null;
+                        if (detailsEl) detailsEl.open = false;
+                        setMobileOpen(false);
+                      }}
+                    >
+                      Alterar Senha
+                    </Link>
+                    <Link
+                      href="/login"
+                      onClick={handleLogout}
+                      className="block px-4 py-2 text-brand-primary hover:bg-brand-primary hover:text-white"
+                    >
+                      Sair
+                    </Link>
+                  </div>
+                </details>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                data-natal="snow"
+                className="whitespace-nowrap rounded-full bg-brand-primary px-4 py-2 text-sm font-semibold text-white hover:bg-brand-secondary"
+                onClick={() => setMobileOpen(false)}
+              >
+                Entrar/Cadastrar
+              </Link>
+            )}
+          </div>
         </div>
       </div>
     </header>
