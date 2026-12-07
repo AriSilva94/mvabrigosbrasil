@@ -32,6 +32,7 @@ export default function TrainingBanner({
           href={href}
           target="_blank"
           rel="noopener noreferrer"
+          data-natal="snow"
           className="btn-sample inline-flex w-full justify-center bg-brand-primary px-4 py-2 text-sm font-semibold md:w-auto"
         >
           Assistir Treinamento

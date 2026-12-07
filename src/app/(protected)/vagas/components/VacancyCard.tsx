@@ -21,7 +21,7 @@ export default function VacancyCard({
   threadId,
 }: VacancyCardProps): JSX.Element {
   return (
-    <article className="rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm transition hover:-translate-y-px hover:shadow-[0_12px_30px_rgba(16,130,89,0.08)]">
+    <article className="relative rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm transition hover:-translate-y-px hover:shadow-[0_12px_30px_rgba(16,130,89,0.08)]">
       <div className="flex items-start justify-between gap-2">
         <Heading as="h3" className="text-[18px] font-semibold text-brand-primary">
           {vacancy.title}
@@ -32,7 +32,7 @@ export default function VacancyCard({
             onClick={() => openChatWidget({ threadId })}
             title="Abrir conversa"
             aria-label="Abrir conversa"
-            className="shrink-0 cursor-pointer rounded-full p-1.5 text-brand-primary transition hover:bg-brand-primary/10"
+            className="relative z-10 shrink-0 cursor-pointer rounded-full p-1.5 text-brand-primary transition hover:bg-brand-primary/10"
           >
             <MessageCircle className="h-5 w-5" />
           </button>
@@ -50,7 +50,7 @@ export default function VacancyCard({
       )}
       <Link
         href={`/vaga/${vacancy.slug}${from ? `?from=${from}` : ""}`}
-        className="mt-3 inline-block text-sm font-semibold text-brand-primary underline-offset-2 hover:underline"
+        className="mt-3 inline-block text-sm font-semibold text-brand-primary underline-offset-2 after:absolute after:inset-0 after:rounded-xl after:content-[''] hover:underline"
       >
         Ver Vaga
       </Link>
