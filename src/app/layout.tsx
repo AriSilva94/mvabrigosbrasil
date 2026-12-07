@@ -12,6 +12,8 @@ import ConditionalAnalytics from "@/components/cookies/ConditionalAnalytics";
 import { ChatWidget } from "@/components/chat-widget";
 import { ChatSocketProvider } from "@/modules/chat/ChatSocketProvider";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
+import { NatalTheme } from "@/components/natal-theme";
+import { IS_NATAL_THEME } from "@/constants/natal";
 import { getSiteUrl } from "@/lib/site-url";
 import JsonLd from "@/components/seo/JsonLd";
 import { organizationRef, siteDisplayName } from "@/lib/seo";
@@ -214,6 +216,7 @@ export default function RootLayout({
             <ConditionalAnalytics />
             <CookieBanner />
             <ServiceWorkerRegister />
+            {IS_NATAL_THEME && <NatalTheme />}
           </ToastProvider>
         </AppImageProvider>
       </body>

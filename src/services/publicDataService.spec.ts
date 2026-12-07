@@ -1,9 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ publicServerApi: vi.fn() }));
+const mocks = vi.hoisted(() => ({ publicServerApi: vi.fn(), serverApi: vi.fn() }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/api/publicServer", () => ({
   publicServerApi: mocks.publicServerApi,
+}));
+vi.mock("@/lib/api/server", () => ({
+  serverApi: mocks.serverApi,
 }));
 
 import { ApiError } from "@/lib/api/errors";
@@ -45,16 +48,17 @@ describe("public volunteers", () => {
   });
 
   it("returns null only for a 404 public profile", async () => {
-    mocks.publicServerApi.mockRejectedValueOnce(new ApiError(404, "Voluntário não encontrado"));
+    mocks.serverApi.mockRejectedValueOnce(new ApiError(404, "Voluntário não encontrado"));
     await expect(getVolunteerProfile("ana")).resolves.toBeNull();
+    expect(mocks.serverApi).toHaveBeenCalledWith("/volunteers/ana");
 
     const failure = new ApiError(500, "Falha");
-    mocks.publicServerApi.mockRejectedValueOnce(failure);
+    mocks.serverApi.mockRejectedValueOnce(failure);
     await expect(getVolunteerProfile("ana")).rejects.toBe(failure);
   });
 
   it("does not request an empty slug", async () => {
     await expect(getVolunteerProfile("  ")).resolves.toBeNull();
-    expect(mocks.publicServerApi).not.toHaveBeenCalled();
+    expect(mocks.serverApi).not.toHaveBeenCalled();
   });
 });

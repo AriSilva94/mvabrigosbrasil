@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 
+import { CHAT_ONLINE_ICON } from "@/constants/natal";
+
 type ChatWidgetButtonProps = {
   onClick: () => void;
   unreadCount: number;
@@ -19,7 +21,7 @@ export default function ChatWidgetButton({
     >
       <div className="h-full w-full overflow-hidden rounded-full bg-white">
         <Image
-          src="/assets/img/chat_online_icon.png"
+          src={CHAT_ONLINE_ICON}
           alt="Abrir chat online"
           width={200}
           height={200}

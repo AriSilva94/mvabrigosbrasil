@@ -3,6 +3,7 @@ import type { VacancyCard } from "@/types/vacancy.types";
 import type { UiVacancy } from "@/app/(protected)/minhas-vagas/types";
 import { ApiError } from "@/lib/api/errors";
 import { publicServerApi } from "@/lib/api/publicServer";
+import { serverApi } from "@/lib/api/server";
 import { parsePublicVacancies, parsePublicVacancy } from "@/modules/vacancies/vacanciesApi";
 import { parseVolunteerCards, parseVolunteerProfile } from "@/modules/volunteers/volunteersContract";
 
@@ -25,7 +26,7 @@ export async function getVolunteerProfile(slug: string): Promise<VolunteerProfil
 
   try {
     return parseVolunteerProfile(
-      await publicServerApi<unknown>(`/volunteers/${encodeURIComponent(normalizedSlug)}`),
+      await serverApi<unknown>(`/volunteers/${encodeURIComponent(normalizedSlug)}`),
     );
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;

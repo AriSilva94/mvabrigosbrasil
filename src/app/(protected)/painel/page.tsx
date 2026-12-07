@@ -21,6 +21,7 @@ import {
 import AdminPanel from "@/app/(protected)/painel/components/AdminPanel";
 import TrainingBanner from "@/app/(protected)/painel/components/TrainingBanner";
 import { TourTrigger } from "@/components/tour/TourTrigger";
+import { IS_NATAL_THEME } from "@/constants/natal";
 
 export const metadata = buildMetadata({
   title: "Painel",
@@ -151,6 +152,7 @@ export default async function Page(): Promise<JSX.Element> {
         title="Painel"
         breadcrumbs={[{ label: "Inicial", href: "/" }, { label: "Painel" }]}
         id="tour-welcome"
+        className={IS_NATAL_THEME ? "natal-header" : undefined}
       />
 
       {isTeamOnly && !isManager && (

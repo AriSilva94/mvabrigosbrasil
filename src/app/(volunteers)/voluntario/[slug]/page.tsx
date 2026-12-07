@@ -10,6 +10,7 @@ import ProfileField from "@/components/ui/ProfileField";
 import OpenChatButton from "@/components/chat-widget/OpenChatButton";
 import { loadThreadWithVolunteer } from "@/modules/chat/chatServer";
 import { getVolunteerProfileBySlug } from "@/services/volunteersService";
+import { getSession } from "@/lib/auth/session";
 import { buildMetadata } from "@/lib/seo";
 import { formatPhone } from "@/lib/formatters";
 
@@ -58,7 +59,11 @@ export default async function Page({
 
   if (!profile) redirect("/programa-de-voluntarios");
 
-  const threadId = await loadThreadWithVolunteer(profile.slug || slug);
+  const [threadId, session] = await Promise.all([
+    loadThreadWithVolunteer(profile.slug || slug),
+    getSession(),
+  ]);
+  const isLoggedIn = Boolean(session);
 
   const displayName = profile.name || "Perfil de voluntário";
   const location =
@@ -107,8 +112,13 @@ export default async function Page({
               <ProfileField
                 label="Telefone"
                 value={profile.phone ? formatPhone(profile.phone) : undefined}
+                lockedMask={isLoggedIn ? undefined : "(00) 00000-0000"}
               />
-              <ProfileField label="E-mail" value={profile.email} />
+              <ProfileField
+                label="E-mail"
+                value={profile.email}
+                lockedMask={isLoggedIn ? undefined : "voluntario@email.com"}
+              />
             </div>
 
             <div className="grid gap-6 md:grid-cols-2">
@@ -145,6 +155,18 @@ export default async function Page({
                   Quero ser um voluntário
                 </Link>
               </div>
+            ) : !isLoggedIn ? (
+              <Alert variant="info">
+                Telefone e e-mail do voluntário ficam visíveis para quem tem conta.{" "}
+                <Link href="/login" className="font-semibold underline underline-offset-2">
+                  Entre
+                </Link>{" "}
+                ou{" "}
+                <Link href="/register" className="font-semibold underline underline-offset-2">
+                  cadastre-se
+                </Link>{" "}
+                para entrar em contato.
+              </Alert>
             ) : (
               <>
                 <Alert variant="info">
